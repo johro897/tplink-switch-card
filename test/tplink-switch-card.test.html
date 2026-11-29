@@ -233,6 +233,23 @@
     assertEqual(card.querySelector('.card-title').textContent, 'TP-Link-switch');
   });
 
+  test('Renders inside one <ha-card> that is kept between updates (theme glass stays)', () => {
+    const card = freshCard();
+    card.setConfig(baseConfig());
+    card.hass = fakeHass({ states: baseStates() }).hass;
+    const haCards = card.querySelectorAll('ha-card');
+    assertEqual(haCards.length, 1, 'exactly one ha-card');
+    const first = haCards[0];
+    const style = first.querySelector('style');
+    const states = baseStates();
+    const anyKey = Object.keys(states).find((k) => states[k].state === 'on' || states[k].state === 'off');
+    states[anyKey] = { ...states[anyKey], state: states[anyKey].state === 'on' ? 'off' : 'on' };
+    card.hass = fakeHass({ states }).hass;
+    card.render();
+    assertTrue(card.querySelector('ha-card') === first, 'the same ha-card element after an update');
+    assertTrue(first.querySelector('style') === style, 'the same <style> element after an update');
+  });
+
   // ---------------------------------------------------------------------
   // Label editing — effective label + security escaping
   // ---------------------------------------------------------------------
