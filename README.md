@@ -359,6 +359,12 @@ Other TP-Link Easy Smart switches using the same integration should work as long
 
 ## Changelog
 
+### 1.8.1
+**Themes style the card like any other** — [#24](https://github.com/johro897/tplink-switch-card/pull/24), thanks [@matanmesika](https://github.com/matanmesika)
+- The card now renders inside Home Assistant's `<ha-card>`, so its background, border, corner radius, shadow and blur come from your theme (and card-mod), like the other cards on your dashboard
+- With the default theme the card therefore gets the same border as other cards
+- No changes to options, entities or behaviour
+
 ### 1.8.0
 **Language support** — [#18](https://github.com/johro897/tplink-switch-card/issues/18)
 - All rendered UI text (overview tile labels, port status/PoE badges, detail-row labels, label editor, PoE configure panel, budget-limit editor and its error messages, and the visual editor's field labels) now auto-translates based on your Home Assistant instance's configured language
