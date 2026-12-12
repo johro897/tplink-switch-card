@@ -867,10 +867,10 @@
       return `
         :host { display: block; }
         * { box-sizing: border-box; }
+        /* The card is Home Assistant's <ha-card>: its background, border, radius, shadow and
+           blur come from the theme (and card-mod), like every other card on the dashboard. */
         .card {
-          background: var(--ha-card-background, var(--card-background-color));
-          border-radius: var(--ha-card-border-radius, 12px);
-          box-shadow: var(--ha-card-box-shadow, none);
+          display: block;
           padding: 1rem 1.25rem 1.25rem;
           color: var(--primary-text-color);
           font-family: var(--primary-font-family, inherit);
@@ -1633,10 +1633,29 @@
 
     // ── Main render ───────────────────────────────────────────────────────────
 
+    // The card's <ha-card> and <style> are created once and kept; each render only replaces the
+    // content inside. Themes style <ha-card> through card-mod, which attaches to it once:
+    // rebuilding it on every update dropped the theme's glass and made the card flash.
+    _paint(html) {
+      if (!this._card || this._card.parentNode !== this) {
+        this.innerHTML = "";
+        this._card = document.createElement("ha-card");
+        this._card.className = "card";
+        this._style = document.createElement("style");
+        this._body = document.createElement("div");
+        this._body.className = "card-body";
+        this._card.append(this._style, this._body);
+        this.append(this._card);
+      }
+      const css = this._css();
+      if (this._style.textContent !== css) this._style.textContent = css;
+      this._body.innerHTML = html;
+    }
+
     render() {
       if (!this.config) return;
       if (!this._hass) {
-        this.innerHTML = `<div class="card"><style>${this._css()}</style><div class="placeholder">${_t(this._hass, "placeholder_waiting")}</div></div>`;
+        this._paint(`<div class="placeholder">${_t(this._hass, "placeholder_waiting")}</div>`);
         return;
       }
 
@@ -1662,9 +1681,7 @@
       const headerPoePct   = limitW > 0 ? Math.min(100, (totalWatts / limitW) * 100) : 0;
       const headerPoeColor = this._poeBarColor(headerPoePct);
 
-      this.innerHTML = `
-        <div class="card">
-          <style>${this._css()}</style>
+      this._paint(`
           <div class="card-header">
             <div class="card-title">${this.config.title || _t(this._hass, "title_default")}</div>
             <div class="summary-pills">
@@ -1694,8 +1711,7 @@
             <table class="port-table">
               <tbody>${regularPorts.map(p => this._renderPort(p, false)).join("")}</tbody>
             </table>
-          </div>
-        </div>`;
+          </div>`);
 
       this._bindEvents();
     }
